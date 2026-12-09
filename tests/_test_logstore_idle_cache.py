@@ -6,6 +6,7 @@ Run with: python tests/_test_logstore_idle_cache.py
 import os
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -13,10 +14,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import wb_logstore
+import wb_time
 
 
 class LogStoreIdleCacheTests(unittest.TestCase):
     def setUp(self):
+        self.timestamp = wb_time.iso_seconds(time.time())
         self.tmp = tempfile.TemporaryDirectory()
         self.db_path = os.path.join(self.tmp.name, "logs.sqlite3")
         self.store = wb_logstore.LogStore(self.db_path)
@@ -29,8 +32,8 @@ class LogStoreIdleCacheTests(unittest.TestCase):
     def _entry(self, idx):
         return {
             "id": idx,
-            "ts": "2026-12-01T09:00:00",
-            "time": "09:00:00",
+            "ts": self.timestamp,
+            "time": self.timestamp.split(" ", 1)[1],
             "level": "INFO",
             "tag": "system",
             "msg": f"line-{idx}",
